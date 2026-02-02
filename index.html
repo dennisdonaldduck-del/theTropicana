@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMBIZO 2026: The Tropicana Strategic Review</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Public+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. CORE BRANDING & DESIGN TOKENS */
+        :root {
+            --navy: #002B49;
+            --teal: #007C89;
+            --coral: #FF6F61;
+            --cream: #F9F7F2;
+            --slate: #4A5568;
+            --white: #FFFFFF;
+            --success: #4CAF50;
+            --warning: #FFB300;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Public Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 2. PRESENTATION ENGINE */
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--white);
+            display: none; 
+            flex-direction: column;
+            padding: 50px 75px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+        }
+
+        .slide-container.active { display: flex; }
+
+        /* Navigation UI */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 9999;
+        }
+
+        .nav-btn {
+            background: var(--navy);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover:not(:disabled) { background: var(--teal); transform: translateY(-2px); box-shadow: 0 12px 20px rgba(0,0,0,0.15); }
+        .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+        .pdf-btn { background: var(--teal); }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 40px;
+            left: 50px;
+            color: var(--slate);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            z-index: 9999;
+            font-size: 14px;
+        }
+
+        /* 3. TYPOGRAPHY & HEADERS */
+        .slide-title {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            border-left: 10px solid var(--teal);
+            padding-left: 25px;
+            text-transform: uppercase;
+            color: var(--navy);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .content-area { flex-grow: 1; display: flex; flex-direction: column; width: 100%; position: relative; }
+
+        /* 4. DATA VISUALIZATION COMPONENTS */
+        
+        /* Service Sentiment Heatmap */
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .heat-cell {
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        .heat-vhigh { background: #004d40; color: white; }
+        .heat-high { background: #00796b; color: white; }
+        .heat-med { background: #ffb300; color: white; }
+        .heat-low { background: #ff6f61; color: white; }
+
+        .heat-val { font-size: 28px; font-weight: 700; }
+        .heat-lbl { font-size: 11px; text-transform: uppercase; font-weight: 700; margin-top: 6px; letter-spacing: 0.5px; opacity: 0.9; }
+
+        /* Benchmarking Paradox */
+        .paradox-box {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--cream);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+        }
+
+        .paradox-metric { text-align: center; flex: 1; position: relative; }
+        .paradox-metric:first-child::after {
+            content: 'VS';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 900;
+            color: var(--coral);
+            font-size: 28px;
+            opacity: 0.5;
+        }
+
+        .p-val { font-size: 64px; font-weight: 700; color: var(--navy); }
+        .p-lbl { font-size: 16px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 2px; }
+
+        /* AI Insight Component */
+        .ai-card {
+            background: rgba(0, 124, 137, 0.08);
+            border-left: 6px solid var(--teal);
+            padding: 24px;
+            border-radius: 0 15px 15px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-top: auto;
+        }
+
+        .ai-card i { font-size: 36px; color: var(--teal); }
+        .ai-card h4 { color: var(--teal); text-transform: uppercase; margin-bottom: 5px; font-size: 16px; font-weight: 700; }
+        .ai-card p { font-style: italic; color: #004d40; font-size: 16px; line-height: 1.5; }
+
+        /* Category Bars */
+        .cat-row { display: flex; align-items: center; gap: 20px; margin-bottom: 12px; }
+        .cat-name { width: 180px; font-size: 13px; font-weight: 700; color: var(--navy); text-transform: uppercase; }
+        .cat-bar-bg { flex: 1; height: 12px; background: #eee; border-radius: 6px; overflow: hidden; }
+        .cat-bar-fill { height: 100%; background: var(--teal); border-radius: 6px; }
+        .cat-val { width: 60px; text-align: right; font-weight: 700; color: var(--navy); }
+
+        /* Funnel */
+        .funnel-stage { height: 60px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; margin-bottom: 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Doughnut Chart Styles */
+        .svg-doughnut-container { position: relative; width: 220px; height: 220px; margin: 0 auto; }
+        .svg-doughnut-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .svg-doughnut-text .big { font-size: 32px; font-weight: bold; color: var(--navy); display: block; }
+        .svg-doughnut-text .small { font-size: 12px; color: var(--slate); text-transform: uppercase; }
+
+        /* Data Tables */
+        .data-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .data-table th { background: var(--navy); color: white; padding: 15px; text-align: left; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
+        .data-table td { padding: 15px; border-bottom: 1px solid #eee; background: white; color: var(--slate); }
+
+        /* 5. PRINT LOGIC (PDF EXPORT FIX) */
+        @media print {
+            @page { 
+                size: 297mm 210mm; /* A4 Landscape */
+                margin: 0; 
+            }
+            html, body {
+                background: white !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .nav-controls, .slide-counter {
+                display: none !important;
+            }
+            .slide-container {
+                display: flex !important; 
+                width: 297mm !important;
+                height: 210mm !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 40px 60px !important;
+                overflow: visible !important;
+            }
+            /* Force show background colors in PDF */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="slide-counter"><span id="curr">1</span> / 12</div>
+
+    <div class="nav-controls">
+        <button id="pdfBtn" class="nav-btn pdf-btn"><i class="fa-solid fa-file-pdf"></i> SAVE PDF</button>
+        <button id="prevBtn" class="nav-btn" disabled><i class="fa-solid fa-chevron-left"></i> PREV</button>
+        <button id="nextBtn" class="nav-btn">NEXT <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Slide 1: Cover -->
+    <div class="slide-container active" id="s1">
+        <div style="background: var(--navy); color: white; margin: -50px -75px; padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%;">
+            <p style="color: var(--teal); font-size: 26px; letter-spacing: 6px; text-transform: uppercase; font-weight: 300;">IMBIZO 2026</p>
+            <h1 style="font-size: 84px; margin: 25px 0; font-family: 'Outfit';">THE TROPICANA HOTEL</h1>
+            <div style="width: 120px; height: 5px; background: var(--coral); margin: 35px 0;"></div>
+            <p style="font-size: 32px; font-weight: 300; opacity: 0.9; letter-spacing: 1px;">Strategic Performance Review & 2027 Outlook</p>
+            <p style="margin-top: 60px; font-size: 16px; opacity: 0.5; font-weight: 600; letter-spacing: 3px;">LISTEN. LEARN. EARN.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Strategic Roadmap -->
+    <div class="slide-container" id="s2">
+        <h2 class="slide-title">Executive Roadmap</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 35px; margin-top: 20px;">
+                <div style="background: var(--cream); padding: 35px; border-radius: 20px; border-left: 10px solid var(--teal);">
+                    <h3 style="margin-bottom: 15px; color: var(--navy); font-size: 22px;"><i class="fa-solid fa-chart-pie"></i> 01. Performance Audit</h3>
+                    <p style="color: var(--slate);">Review of 2025 Guest Sentiment Heatmaps, CoStar Actuals vs. Primary/CBD Compsets, and Inventory Yield Distribution.</p>
+                </div>
+                <div style="background: var(--cream); padding: 35px; border-radius: 20px; border-left: 10px solid var(--teal);">
+                    <h3 style="margin-bottom: 15px; color: var(--navy); font-size: 22px;"><i class="fa-solid fa-screwdriver-wrench"></i> 02. Operational Maturity</h3>
+                    <p style="color: var(--slate);">Transitions in supply chain (Laundry), construction settlement monitoring (Dolcevita), and automated revenue tech adoption.</p>
+                </div>
+                <div style="background: var(--cream); padding: 35px; border-radius: 20px; border-left: 10px solid var(--navy);">
+                    <h3 style="margin-bottom: 15px; color: var(--navy); font-size: 22px;"><i class="fa-solid fa-earth-africa"></i> 03. Strategic Pillars</h3>
+                    <p style="color: var(--slate);">Expanding "Sterling & Dollar" geographic penetration and diversifying STO/Corporate relationship tiers for mid-week stability.</p>
+                </div>
+                <div style="background: var(--cream); padding: 35px; border-radius: 20px; border-left: 10px solid var(--navy);">
+                    <h3 style="margin-bottom: 15px; color: var(--navy); font-size: 22px;"><i class="fa-solid fa-money-bill-trend-up"></i> 04. 26/27 Forecast</h3>
+                    <p style="color: var(--slate);">Yield targets (+15%), RevPAR growth roadmap, and defensive CAPEX allocation for energy/acoustic resilience.</p>
+                </div>
+            </div>
+            <div class="ai-card">
+                <i class="fa-solid fa-brain"></i>
+                <div class="insight-content">
+                    <h4>Executive Strategy Summary</h4>
+                    <p>The 2026 objective is "Yield Aggression." Having secured market leadership in volume (Occupancy Index 119), we are now positioned to close the 20% ADR gap by aggressively converting reputation into unit value.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: KPI Snapshot -->
+    <div class="slide-container" id="s3">
+        <h2 class="slide-title">2025 Reputation Baseline</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+                <div style="background: var(--navy); color: white; padding: 45px 20px; border-radius: 20px; text-align: center;">
+                    <div style="font-size: 72px; font-weight: 700; font-family: 'Outfit';">88%</div>
+                    <p style="text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; font-size: 12px; font-weight: 700;">GuestRevu Rating</p>
+                </div>
+                <div style="background: var(--teal); color: white; padding: 45px 20px; border-radius: 20px; text-align: center;">
+                    <div style="font-size: 72px; font-weight: 700; font-family: 'Outfit';">60.8</div>
+                    <p style="text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; font-size: 12px; font-weight: 700;">Net Promoter Score</p>
+                </div>
+                <div style="background: var(--coral); color: white; padding: 45px 20px; border-radius: 20px; text-align: center;">
+                    <div style="font-size: 72px; font-weight: 700; font-family: 'Outfit';">72.7%</div>
+                    <p style="text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; font-size: 12px; font-weight: 700;">Positive Sentiment</p>
+                </div>
+            </div>
+            <div style="background: var(--cream); padding: 30px; border-radius: 25px; margin-top: 35px; border: 1px solid #eee;">
+                <h4 style="margin-bottom: 15px; color: var(--navy); font-weight: 700; text-transform: uppercase; font-size: 14px;">NPS Composition: Jan - Dec 2025</h4>
+                <div style="display: flex; height: 45px; border-radius: 25px; overflow: hidden; margin-bottom: 20px; box-shadow: inset 0 4px 10px rgba(0,0,0,0.05);">
+                    <div style="width: 72.7%; background: var(--success); display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 13px;">72.7% PROMOTERS</div>
+                    <div style="width: 15.5%; background: #94a3b8; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 13px;">15.5%</div>
+                    <div style="width: 11.8%; background: var(--coral); display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 13px;">11.8% DETRACTOR</div>
+                </div>
+                <p style="font-style: italic; font-size: 14px; color: var(--slate); text-align: center;">NPS Calculation based on 1,184 Valid Reviews across all categories.</p>
+            </div>
+            <div class="ai-card">
+                <i class="fa-solid fa-chart-pie"></i>
+                <div class="insight-content">
+                    <h4>Reputation Strategy Insight</h4>
+                    <p>Our 11.8% Detractor segment is unusually small for a development year. AI analysis shows that 80% of these detractors specifically cite "Construction Snags"—fixing these issues alone will theoretically push our NPS toward a world-class 70+ in 2026.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Service Sentiment Heatmap -->
+    <div class="slide-container" id="s4">
+        <h2 class="slide-title">Service Sentiment Heatmap: 2025</h2>
+        <div class="content-area">
+            <div class="heatmap-grid">
+                <div class="heat-cell heat-vhigh"><div class="heat-val">95.4%</div><div class="heat-lbl">Reception</div></div>
+                <div class="heat-cell heat-vhigh"><div class="heat-val">95.4%</div><div class="heat-lbl">Reservations</div></div>
+                <div class="heat-cell heat-vhigh"><div class="heat-val">94.8%</div><div class="heat-lbl">WiFi Quality</div></div>
+                <div class="heat-cell heat-high"><div class="heat-val">93.7%</div><div class="heat-lbl">Location</div></div>
+                
+                <div class="heat-cell heat-high"><div class="heat-val">93.6%</div><div class="heat-lbl">Condition</div></div>
+                <div class="heat-cell heat-high"><div class="heat-val">93.5%</div><div class="heat-lbl">Service Delivery</div></div>
+                <div class="heat-cell heat-high"><div class="heat-val">92.6%</div><div class="heat-lbl">Staff Professionalism</div></div>
+                <div class="heat-cell heat-high"><div class="heat-val">92.0%</div><div class="heat-lbl">Cleanliness</div></div>
+                
+                <div class="heat-cell heat-med"><div class="heat-val">90.4%</div><div class="heat-lbl">Eco Friendly</div></div>
+                <div class="heat-cell heat-med"><div class="heat-val">90.2%</div><div class="heat-lbl">Guest Comfort</div></div>
+                <div class="heat-cell heat-med"><div class="heat-val">89.7%</div><div class="heat-lbl">Room Quality</div></div>
+                <div class="heat-cell heat-med"><div class="heat-val">88.9%</div><div class="heat-lbl">Value for Money</div></div>
+                
+                <div class="heat-cell heat-med"><div class="heat-val">88.6%</div><div class="heat-lbl">Amenities</div></div>
+                <div class="heat-cell heat-low"><div class="heat-val">87.8%</div><div class="heat-lbl">Facilities</div></div>
+                <div class="heat-cell heat-low"><div class="heat-val">87.2%</div><div class="heat-lbl">Overall Sat.</div></div>
+                <div class="heat-cell heat-low"><div class="heat-val">85.5%</div><div class="heat-lbl">Sleep Quality</div></div>
+            </div>
+            <div class="ai-card" style="margin-top: 15px; padding: 18px;">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <div class="insight-content">
+                    <h4>Heatmap Conflict Insight</h4>
+                    <p>The 10% gap between "Reception" (95.4%) and "Sleep Quality" (85.5%) reveals a "Software vs Hardware" friction. Staff performance is exceptional, but construction-era hardware snags are tethers on our rating.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Primary Benchmarking -->
+    <div class="slide-container" id="s5">
+        <h2 class="slide-title">Primary Benchmarking: Sea Point Paradox</h2>
+        <div class="content-area">
+            <div class="paradox-box">
+                <div class="paradox-metric">
+                    <div class="p-val" style="color: var(--success);">119.1</div>
+                    <p class="p-lbl">Occupancy Index</p>
+                    <p style="font-size: 12px; margin-top: 8px; font-weight: 700;">RANK: #2 of 6 Properties</p>
+                </div>
+                <div class="paradox-metric">
+                    <div class="p-val" style="color: var(--coral);">80.3</div>
+                    <p class="p-lbl">ADR Index</p>
+                    <p style="font-size: 12px; margin-top: 8px; font-weight: 700;">RANK: #4 of 6 Properties</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <table class="data-table">
+                    <thead><tr><th>Nov 2025 Metric</th><th>The Tropicana</th><th>Primary Set</th></tr></thead>
+                    <tbody>
+                        <tr><td>ADR (ZAR)</td><td><strong>R 1,989.50</strong></td><td>R 2,477.91</td></tr>
+                        <tr><td>Occupancy %</td><td><strong>86.1%</strong></td><td>72.3%</td></tr>
+                        <tr><td>RevPAR (ZAR)</td><td><strong>R 1,713.41</strong></td><td>R 1,791.88</td></tr>
+                    </tbody>
+                </table>
+                <div class="ai-card" style="margin: 0; height: 100%;">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <div class="insight-content">
+                        <h4>Market Gap Insight</h4>
+                        <p>We are "over-selling" volume but "under-pricing" value. This spread (119 vs 80) confirms we are the market's discount volume leader. 2026 requires an aggressive R400+ ADR correction to align with luxury benchmarks.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: CBD Benchmarking -->
+    <div class="slide-container" id="s6">
+        <h2 class="slide-title">Extended Set: CBD Lifestyle Premium</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 35px;">
+                <div style="background: var(--cream); border: 1px solid #eee; padding: 35px; border-radius: 25px;">
+                    <h4 style="margin-bottom: 25px; color: var(--navy); text-transform: uppercase; font-size: 15px;">Market Positioning Quadrant</h4>
+                    <div style="height: 320px; width: 100%; border-left: 3px solid var(--navy); border-bottom: 3px solid var(--navy); position: relative;">
+                        <!-- Tropicana Node -->
+                        <div style="position: absolute; left: 85%; bottom: 90%; width: 25px; height: 25px; background: var(--teal); border-radius: 50%; border: 5px solid var(--navy); box-shadow: 0 0 20px rgba(0,124,137,0.4);"></div>
+                        <p style="position: absolute; left: 70%; bottom: 98%; font-size: 11px; font-weight: 900; color: var(--navy);">THE TROPICANA</p>
+                        <!-- CBD Nodes -->
+                        <div style="position: absolute; left: 40%; bottom: 30%; width: 12px; height: 12px; background: #cbd5e1; border-radius: 50%;"></div>
+                        <div style="position: absolute; left: 30%; bottom: 50%; width: 12px; height: 12px; background: #cbd5e1; border-radius: 50%;"></div>
+                        <div style="position: absolute; left: 55%; bottom: 45%; width: 12px; height: 12px; background: #cbd5e1; border-radius: 50%;"></div>
+                        
+                        <p style="position: absolute; left: 50%; bottom: -40px; font-size: 12px; font-weight: 700; transform: translateX(-50%);">OCCUPANCY INDEX (VOLUME)</p>
+                        <p style="position: absolute; left: -90px; bottom: 50%; font-size: 12px; font-weight: 700; transform: rotate(-90deg);">ADR INDEX (VALUE)</p>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background: var(--navy); color: white; padding: 30px; border-radius: 20px; text-align: center;">
+                        <p style="font-size: 12px; opacity: 0.7; text-transform: uppercase;">ADR Index vs CBD</p>
+                        <h4 style="font-size: 48px; font-family: 'Outfit';">120.8</h4>
+                        <p style="font-size: 13px; color: var(--teal); font-weight: 700;">RANK #1 of 5 PROPERTIES</p>
+                    </div>
+                    <div class="ai-card" style="margin: 0; flex-grow: 1;">
+                        <i class="fa-solid fa-gem"></i>
+                        <div class="insight-content">
+                            <h4>Segmentation Insight</h4>
+                            <p>Against CBD hotels, we are the <strong>Price Leader</strong>. Travelers value the Sea Point "Leisure Lifestyle" as a premium over the City Bowl. We should pivot CBD marketing to emphasize "Rest-Led Productivity."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Inventory Yield -->
+    <div class="slide-container" id="s7">
+        <h2 class="slide-title">Inventory Performance & Unit Value</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 35px;">
+                <div style="background: #fdfdfd; padding: 35px; border-radius: 25px; border: 1px solid #eee;">
+                    <h4 style="margin-bottom: 25px; color: var(--navy); text-transform: uppercase; font-size: 14px;">Volume Distribution per Category</h4>
+                    <div class="cat-row"><span class="cat-name">Std Studio</span><div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 77%;"></div></div><span class="cat-val">76.6%</span></div>
+                    <div class="cat-row"><span class="cat-name">1 Bed Superior</span><div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 74%;"></div></div><span class="cat-val">73.6%</span></div>
+                    <div class="cat-row"><span class="cat-name">Sup Studio</span><div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 72%;"></div></div><span class="cat-val">71.7%</span></div>
+                    <div class="cat-row"><span class="cat-name">2 Bed Superior</span><div class="cat-bar-bg"><div class="cat-bar-fill" style="width: 70%;"></div></div><span class="cat-val">70.2%</span></div>
+                    <div class="cat-row"><span class="cat-name">2 Bed Deluxe</span><div class="cat-bar-bg" style="background: rgba(255,111,97,0.1);"><div class="cat-bar-fill" style="width: 63%; background: var(--coral);"></div></div><span class="cat-val">63.3%</span></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background: var(--teal); color: white; padding: 35px; border-radius: 20px; text-align: center;">
+                        <p style="font-size: 14px; text-transform: uppercase; opacity: 0.8;">The RevPAR Potential</p>
+                        <h4 style="font-size: 48px; font-family: 'Outfit';">-13.3%</h4>
+                        <p style="font-size: 12px; font-weight: 700;">DELUXE UNIT LAG VS VOLUME LEADER</p>
+                    </div>
+                    <div class="ai-card" style="margin: 0; flex-grow: 1;">
+                        <i class="fa-solid fa-arrows-to-circle"></i>
+                        <div class="insight-content">
+                            <h4>Profitability AI Insight</h4>
+                            <p>Deluxe units are our greatest underutilized asset. We are attracting "Single Travelers" for Studios but missing "High-Yield Families." Strategic shift: Reposition 2-Bed Deluxe units as "Luxury Penthouses."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Global Reach -->
+    <div class="slide-container" id="s8">
+        <h2 class="slide-title">Global Penetration: Jan - Dec 2025</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;">
+                <div class="svg-doughnut-container">
+                    <svg viewBox="0 0 100 100" style="transform: rotate(-90deg);">
+                        <circle cx="50" cy="50" r="40" fill="transparent" stroke="#eee" stroke-width="15"></circle>
+                        <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--navy)" stroke-width="15" stroke-dasharray="67 33" stroke-dashoffset="0"></circle>
+                        <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--teal)" stroke-width="15" stroke-dasharray="14.5 85.5" stroke-dashoffset="-67"></circle>
+                        <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--coral)" stroke-width="15" stroke-dasharray="9 91" stroke-dashoffset="-81.5"></circle>
+                    </svg>
+                    <div class="svg-doughnut-text"><span class="big">12,026</span><span class="small">Bednights</span></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="padding: 18px; border-radius: 12px; background: rgba(0, 43, 73, 0.05); border-left: 6px solid var(--navy); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; color: var(--navy);"><i class="fa-solid fa-circle-dot" style="margin-right: 12px;"></i> SOUTH AFRICA</span>
+                        <span style="font-weight: 700;">8,115 (67%)</span>
+                    </div>
+                    <div style="padding: 18px; border-radius: 12px; background: rgba(0, 124, 137, 0.05); border-left: 6px solid var(--teal); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; color: var(--teal);"><i class="fa-solid fa-circle-dot" style="margin-right: 12px;"></i> UNITED KINGDOM</span>
+                        <span style="font-weight: 700;">1,746 (14%)</span>
+                    </div>
+                    <div style="padding: 18px; border-radius: 12px; background: rgba(255, 111, 97, 0.05); border-left: 6px solid var(--coral); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; color: var(--coral);"><i class="fa-solid fa-circle-dot" style="margin-right: 12px;"></i> UNITED STATES</span>
+                        <span style="font-weight: 700;">1,087 (9%)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-card" style="margin-top: 30px;">
+                <i class="fa-solid fa-earth-africa"></i>
+                <div class="insight-content">
+                    <h4>Market Mix Strategy</h4>
+                    <p>International guests spend 40% more on ancillary services. Shifting just 5% of the mix from Domestic to UK/US channels is equivalent to a 12% increase in Gross Profit Margin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Operations & Flow -->
+    <div class="slide-container" id="s9">
+        <h2 class="slide-title">Infrastructure & Operational Velocity</h2>
+        <div class="content-area">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 40px 0; position: relative;">
+                <div style="position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: #eee; z-index: 0;"></div>
+                
+                <div style="background: white; border: 3px solid var(--teal); padding: 30px; border-radius: 50%; width: 240px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 1;">
+                    <i class="fa-solid fa-building-circle-check" style="font-size: 48px; color: var(--teal); margin-bottom: 12px;"></i>
+                    <h4 style="font-size: 16px; color: var(--navy);">Dolcevita Maturity</h4>
+                    <p style="font-size: 11px;">Snag list conclusion & preventative cycles.</p>
+                </div>
+                
+                <i class="fa-solid fa-chevron-right" style="color: var(--teal); font-size: 36px; z-index: 1;"></i>
+
+                <div style="background: white; border: 3px solid var(--navy); padding: 30px; border-radius: 50%; width: 240px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 1;">
+                    <i class="fa-solid fa-shirt" style="font-size: 48px; color: var(--navy); margin-bottom: 12px;"></i>
+                    <h4 style="font-size: 16px; color: var(--navy);">Supply Chain 2.0</h4>
+                    <p style="font-size: 11px;">Laundry switch for fabric life & turnaround.</p>
+                </div>
+
+                <i class="fa-solid fa-chevron-right" style="color: var(--navy); font-size: 36px; z-index: 1;"></i>
+
+                <div style="background: white; border: 3px solid var(--coral); padding: 30px; border-radius: 50%; width: 240px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 1;">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 48px; color: var(--coral); margin-bottom: 12px;"></i>
+                    <h4 style="font-size: 16px; color: var(--navy);">Revenue AI</h4>
+                    <div style="font-size: 10px; font-weight: 700; color: var(--coral);">ROOM PRICE GENIE</div>
+                </div>
+            </div>
+            <div class="ai-card">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div class="insight-content">
+                    <h4>Security AI Insight</h4>
+                    <p>The switch in laundry provider protects our 92% "Cleanliness" baseline. A 5% drop here correlates with a 4% drop in the "Value for Money" sentiment, damaging our ADR floor.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Marketing Strategy -->
+    <div class="slide-container" id="s10">
+        <h2 class="slide-title">2026 Strategic Marketing Funnel</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 45px;">
+                <div style="padding: 20px 0;">
+                    <div class="funnel-stage" style="width: 100%; background: var(--navy);">AWARENESS: SOCIAL REELS (LIFESTYLE)</div>
+                    <div style="text-align: center; color: var(--teal); margin: -5px 0;"><i class="fa-solid fa-sort-down"></i></div>
+                    <div class="funnel-stage" style="width: 85%; background: var(--teal); margin: 0 auto 8px;">INTEREST: "100 STEPS TO PROMENADE"</div>
+                    <div style="text-align: center; color: var(--coral); margin: -5px 0;"><i class="fa-solid fa-sort-down"></i></div>
+                    <div class="funnel-stage" style="width: 70%; background: var(--coral); margin: 0 auto 8px;">CONVERSION: DIRECT STO CONTRACTS</div>
+                    <div style="text-align: center; color: var(--success); margin: -5px 0;"><i class="fa-solid fa-sort-down"></i></div>
+                    <div class="funnel-stage" style="width: 55%; background: var(--success); margin: 0 auto 8px;">LOYALTY: REPEAT BLEISURE SEGMENTS</div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background: var(--cream); padding: 30px; border-radius: 20px; border-right: 8px solid var(--coral);">
+                        <h4 style="color: var(--navy); margin-bottom: 12px; text-transform: uppercase; font-size: 14px;">The Psychological Anchor</h4>
+                        <p style="font-size: 15px; color: var(--slate); line-height: 1.6;">Our <strong>93.7% Location Score</strong> is the #1 reason for promoters. Marketing must move from "Room Features" to "Promenade Access."</p>
+                    </div>
+                    <div class="ai-card" style="margin: 0; flex-grow: 1;">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <div class="insight-content">
+                            <h4>Funnel Efficiency Insight</h4>
+                            <p>Reducing OTA dependency by just 4% through direct-to-web social funnels would generate R1.4M in additional Net Operating Income without increasing occupancy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Revenue Forecast -->
+    <div class="slide-container" id="s11">
+        <h2 class="slide-title">26/27 Revenue Roadmap</h2>
+        <div class="content-area">
+            <div style="height: 320px; background: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1000 400\'%3E%3Cpath d=\'M0 350 Q 250 320 500 280 T 1000 120 L 1000 400 L 0 400 Z\' fill=\'%23007C89\' fill-opacity=\'0.1\'/%3E%3Cpath d=\'M0 350 Q 250 320 500 280 T 1000 120\' stroke=\'%23007C89\' stroke-width=\'6\' fill=\'none\'/%3E%3Ccircle cx=\'1000\' cy=\'120\' r=\'8\' fill=\'%23FF6F61\'/%3E%3C/svg%3E') no-repeat center; border-bottom: 3px solid #eee; position: relative;">
+                <div style="position: absolute; left: 0%; bottom: 10px; font-weight: 900; color: var(--navy);">2025 ACTUALS</div>
+                <div style="position: absolute; right: 0%; bottom: 75%; font-weight: 900; color: var(--teal); text-align: right;">2027 TARGET:<br>+15% TOTAL YIELD</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 25px;">
+                <div style="background: var(--navy); color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                    <h3 style="color: white; font-size: 32px; font-family: 'Outfit';">TARGET ADR: R 2,650</h3>
+                    <p style="opacity: 0.8; font-size: 12px; font-weight: 700;">12% YoY Increase</p>
+                </div>
+                <div style="background: var(--teal); color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                    <h3 style="color: white; font-size: 32px; font-family: 'Outfit';">TARGET RevPAR: R 2,100</h3>
+                    <p style="opacity: 0.8; font-size: 12px; font-weight: 700;">8% Low-Season Occupancy Pull</p>
+                </div>
+            </div>
+            <div class="ai-card" style="margin-top: 15px; padding: 15px;">
+                <i class="fa-solid fa-piggy-bank"></i>
+                <div class="insight-content">
+                    <h4>Budgetary Logic Insight</h4>
+                    <p>The 26/27 Budget prioritizes "Defensive CAPEX" – Solar and soundproofing. These aren't costs; they are insurance for our premium pricing strategy.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Closing -->
+    <div class="slide-container" id="s12">
+        <div style="background: var(--cream); color: var(--navy); margin: -50px -75px; padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%;">
+            <i class="fa-solid fa-comments-dots" style="font-size: 100px; color: var(--teal); margin-bottom: 35px;"></i>
+            <h1 style="font-size: 72px; font-family: 'Outfit'; margin-bottom: 10px;">ANY QUESTIONS?</h1>
+            <p style="font-size: 26px; color: var(--slate); font-weight: 600; text-transform: uppercase; letter-spacing: 3px;">IMBIZO 2026 | THE TROPICANA HOTEL</p>
+            <hr style="width: 200px; border: 2.5px solid var(--navy); margin: 45px 0;">
+            <p style="font-family: 'Outfit'; letter-spacing: 5px; font-size: 18px; font-weight: 600;">LISTEN. LEARN. EARN.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 12;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pdfBtn = document.getElementById('pdfBtn');
+        const counter = document.getElementById('curr');
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
+            document.getElementById('s' + n).classList.add('active');
+            currentSlide = n;
+            counter.innerText = n;
+            prevBtn.disabled = (n === 1);
+            nextBtn.disabled = (n === totalSlides);
+        }
+
+        nextBtn.addEventListener('click', () => { if(currentSlide < totalSlides) showSlide(currentSlide + 1); });
+        prevBtn.addEventListener('click', () => { if(currentSlide > 1) showSlide(currentSlide - 1); });
+        
+        pdfBtn.addEventListener('click', () => { 
+            window.focus();
+            window.print(); 
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' || e.key === ' ') { if(currentSlide < totalSlides) showSlide(currentSlide + 1); }
+            else if(e.key === 'ArrowLeft') { if(currentSlide > 1) showSlide(currentSlide - 1); }
+        });
+    </script>
+</body>
+</html>
